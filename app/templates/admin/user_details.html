@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}User Details - Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.users') }}">Users</a></li>
+            <li class="breadcrumb-item active">{{ user.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4 class="fw-bold mb-3">{{ user.name }}</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    <p><strong>Branch:</strong> {{ user.branch }}</p>
+                    <p><strong>Year:</strong> {{ user.year }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Books Read:</strong> {{ user.get_total_books_read() }}</p>
+                    <p><strong>Currently Borrowed:</strong> {{ borrowed|length }}</p>
+                    <p><strong>Member Since:</strong> {{ user.created_at.strftime('%b %d, %Y') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currently Borrowed -->
+    {% if borrowed %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Currently Borrowed ({{ borrowed|length }})</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trans in borrowed %}
+                    <tr>
+                        <td>{{ trans.book.title }}</td>
+                        <td>{{ trans.issue_date.strftime('%b %d, %Y') }}</td>
+                        <td>{{ trans.due_date.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            {% if trans.is_overdue() %}
+                                <span class="badge bg-danger">Overdue</span>
+                            {% elif trans.days_until_due() <= 3 %}
+                                <span class="badge bg-warning">Due Soon</span>
+                            {% else %}
+                                <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>₹{{ trans.calculate_fine() }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Reading History -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Reading History ({{ history|length }})</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Book</th>
+                        <th>Category</th>
+                        <th>Issued</th>
+                        <th>Returned</th>
+                        <th>Fine</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trans in history %}
+                    <tr>
+                        <td>{{ trans.book.title }}</td>
+                        <td><span class="badge bg-primary-subtle text-primary">{{ trans.book.category }}</span></td>
+                        <td>{{ trans.issue_date.strftime('%b %d, %Y') }}</td>
+                        <td>{{ trans.return_date.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            {% if trans.fine > 0 %}
+                                <span class="text-danger">₹{{ trans.fine }}</span>
+                            {% else %}
+                                <span class="text-success">₹0</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

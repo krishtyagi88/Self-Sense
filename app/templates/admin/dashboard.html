@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - ShelfSense{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">
+            <i class="bi bi-shield-lock text-warning me-2"></i>Admin Dashboard
+        </h2>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Total Books</p>
+                        <h3 class="fw-bold mb-0">{{ total_books }}</h3>
+                    </div>
+                    <div class="stat-icon primary">
+                        <i class="bi bi-book-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Total Users</p>
+                        <h3 class="fw-bold mb-0">{{ total_users }}</h3>
+                    </div>
+                    <div class="stat-icon success">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Active Loans</p>
+                        <h3 class="fw-bold mb-0">{{ active_loans }}</h3>
+                    </div>
+                    <div class="stat-icon warning">
+                        <i class="bi bi-bookmark-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Overdue</p>
+                        <h3 class="fw-bold mb-0">{{ overdue_loans }}</h3>
+                    </div>
+                    <div class="stat-icon danger">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">Quick Actions</h5>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('admin.add_book') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>Add New Book
+                </a>
+                <a href="{{ url_for('admin.books') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-book me-2"></i>Manage Books
+                </a>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-people me-2"></i>Manage Users
+                </a>
+                <a href="{{ url_for('admin.transactions') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-list-ul me-2"></i>View Transactions
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Popular Books -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-star-fill text-warning me-2"></i>Popular Books</h5>
+                </div>
+                <div class="card-body">
+                    {% if popular_books %}
+                    <div class="list-group list-group-flush">
+                        {% for book, count in popular_books %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ book.title }}</strong>
+                                <br><small class="text-muted">by {{ book.author }}</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">{{ count }} borrows</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-circle text-danger me-2"></i>Low Stock Alert</h5>
+                </div>
+                <div class="card-body">
+                    {% if low_stock %}
+                    <div class="list-group list-group-flush">
+                        {% for book in low_stock %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ book.title }}</strong>
+                                <br><small class="text-muted">{{ book.category }}</small>
+                            </div>
+                            <span class="badge bg-danger">{{ book.available_copies }} left</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-success mb-0"><i class="bi bi-check-circle me-2"></i>All books have sufficient stock</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Transactions</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>User</th>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trans in recent_transactions %}
+                    <tr>
+                        <td>{{ trans.user.name }}</td>
+                        <td>{{ trans.book.title }}</td>
+                        <td>{{ trans.issue_date.strftime('%b %d, %Y') }}</td>
+                        <td>{{ trans.due_date.strftime('%b %d, %Y') }}</td>
+                        <td>
+                            {% if trans.return_date %}
+                                <span class="badge bg-success">Returned</span>
+                            {% elif trans.is_overdue() %}
+                                <span class="badge bg-danger">Overdue</span>
+                            {% else %}
+                                <span class="badge bg-primary">Active</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

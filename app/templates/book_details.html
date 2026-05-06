@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} - ShelfSense{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="book-cover mb-3" style="height: 400px; border-radius: 12px;">
+                <i class="bi bi-book" style="font-size: 5rem;"></i>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Availability</h6>
+                    {% if book.is_available() %}
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <span class="text-success fw-semibold">Available</span>
+                        </div>
+                        <p class="text-muted small mb-3">{{ book.available_copies }} of {{ book.total_copies }} copies available</p>
+                        
+                        {% if user_transaction %}
+                            <button class="btn btn-secondary w-100" disabled>Already Borrowed</button>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('books.borrow', book_id=book.id) }}">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-bookmark-plus me-2"></i>Borrow Book
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-x-circle-fill text-danger me-2"></i>
+                            <span class="text-danger fw-semibold">Unavailable</span>
+                        </div>
+                        {% set expected_date = book.get_expected_return_date() %}
+                        {% if expected_date %}
+                            <p class="text-muted small mb-3">Expected return: {{ expected_date.strftime('%b %d, %Y') }}</p>
+                        {% endif %}
+                        <button class="btn btn-secondary w-100" disabled>Not Available</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('books.search') }}">Books</a></li>
+                    <li class="breadcrumb-item active">{{ book.title }}</li>
+                </ol>
+            </nav>
+            
+            <h1 class="fw-bold mb-2">{{ book.title }}</h1>
+            <p class="text-muted fs-5 mb-3">by {{ book.author }}</p>
+            
+            <div class="mb-4">
+                <span class="badge bg-primary-subtle text-primary fs-6">{{ book.category }}</span>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">About this book</h5>
+                    <p class="text-muted">{{ book.description or "No description available." }}</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Book Details</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <small class="text-muted d-block">ISBN</small>
+                            <strong>{{ book.isbn or "N/A" }}</strong>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <small class="text-muted d-block">Category</small>
+                            <strong>{{ book.category }}</strong>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <small class="text-muted d-block">Total Copies</small>
+                            <strong>{{ book.total_copies }}</strong>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <small class="text-muted d-block">Available Copies</small>
+                            <strong class="{% if book.is_available() %}text-success{% else %}text-danger{% endif %}">
+                                {{ book.available_copies }}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
